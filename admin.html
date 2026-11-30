@@ -1,0 +1,1214 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SO PIZZA | لوحة الإدارة</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+    }
+
+    .header {
+      background: #171717;
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      color: #ffbd39;
+      font-size: 23px;
+    }
+
+    .header button {
+      background: #333;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 25px auto;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px #0000000d;
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      font-size: 21px;
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 70px auto;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #e49b20;
+    }
+
+    .main-btn {
+      background: #e99c22;
+      color: #171717;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .main-btn:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .secondary-btn {
+      background: #333;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+    }
+
+    .danger-btn {
+      background: #c62828;
+      color: white;
+      padding: 9px 13px;
+      border-radius: 7px;
+    }
+
+    .success-btn {
+      background: #238447;
+      color: white;
+      padding: 9px 13px;
+      border-radius: 7px;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .message.error {
+      display: block;
+      background: #ffe5e5;
+      color: #a40000;
+    }
+
+    .message.success {
+      display: block;
+      background: #e3f7e9;
+      color: #176b32;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: white;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 2px 10px #0000000a;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 5px;
+      color: #d78b13;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 15px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 13px 0;
+      font-weight: bold;
+    }
+
+    .checkbox-line input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .preview {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 9px;
+      margin-top: 10px;
+      border: 1px solid #ddd;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 17px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 11px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .products-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .product {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .product img {
+      width: 85px;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #eee;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .product-info h3 {
+      font-size: 16px;
+      margin-bottom: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .product-info p {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .product-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .product-actions button {
+      font-size: 12px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .available {
+      background: #e1f5e7;
+      color: #167337;
+    }
+
+    .unavailable {
+      background: #ffe4e4;
+      color: #b00020;
+    }
+
+    .offer {
+      background: #fff0d5;
+      color: #9a5a00;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      padding: 25px;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 650px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .products-list {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .header h1 {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <h1>🍕 SO PIZZA - لوحة الإدارة</h1>
+    <button id="logoutBtn" class="hidden">تسجيل الخروج</button>
+  </header>
+
+  <main class="container">
+
+    <section id="loginSection" class="panel login-box">
+      <h2>تسجيل دخول المدير</h2>
+
+      <div id="loginMessage" class="message"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" type="email" required
+            placeholder="البريد الإلكتروني للمدير">
+        </div>
+
+        <div class="field">
+          <label for="password">كلمة المرور</label>
+          <input id="password" type="password" required
+            placeholder="كلمة المرور">
+        </div>
+
+        <button class="main-btn" id="loginBtn" type="submit">
+          تسجيل الدخول
+        </button>
+      </form>
+    </section>
+
+    <section id="adminSection" class="hidden">
+
+      <div class="stats">
+        <div class="stat">
+          <strong id="totalCount">0</strong>
+          إجمالي المنتجات
+        </div>
+
+        <div class="stat">
+          <strong id="availableCount">0</strong>
+          المنتجات المتاحة
+        </div>
+
+        <div class="stat">
+          <strong id="offerCount">0</strong>
+          المنتجات عليها عروض
+        </div>
+      </div>
+
+      <section class="panel" id="productFormPanel">
+        <h2 id="formTitle">إضافة منتج جديد</h2>
+
+        <div id="formMessage" class="message"></div>
+
+        <form id="productForm">
+
+          <input type="hidden" id="productId">
+
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="productName">اسم المنتج</label>
+              <input id="productName" type="text" required>
+            </div>
+
+            <div class="field">
+              <label for="category">القسم</label>
+              <select id="category" required>
+                <option value="pizza">البيتزا</option>
+                <option value="additions">الإضافات</option>
+                <option value="appetizers">المقبلات</option>
+                <option value="potatoes">البطاطس</option>
+                <option value="sauces">الصوصات</option>
+                <option value="drinks">المشروبات</option>
+              </select>
+            </div>
+
+            <div id="normalPriceField" class="field">
+              <label for="price">السعر بالجنيه</label>
+              <input id="price" type="number" min="0" step="0.01">
+            </div>
+
+            <div id="pizzaPricingModeField" class="field full hidden">
+              <label for="pizzaPricingMode">طريقة تسعير البيتزا</label>
+              <select id="pizzaPricingMode">
+                <option value="single">سعر واحد فقط</option>
+                <option value="sizes">وسط وكبير</option>
+              </select>
+            </div>
+
+            <div id="pizzaSinglePriceField" class="field full hidden">
+              <label for="pizzaSinglePrice">سعر البيتزا</label>
+              <input id="pizzaSinglePrice" type="number" min="0" step="0.01">
+            </div>
+
+            <div id="pizzaPrices" class="full hidden">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="mediumPrice">سعر البيتزا الوسط</label>
+                  <input id="mediumPrice" type="number" min="0" step="0.01">
+                </div>
+
+                <div class="field">
+                  <label for="largePrice">سعر البيتزا الكبير</label>
+                  <input id="largePrice" type="number" min="0" step="0.01">
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="productImage">صورة المنتج</label>
+              <input id="productImage" type="file" accept="image/*">
+              <img id="imagePreview" class="preview hidden" alt="معاينة الصورة">
+              <p id="currentImageText" class="hidden"
+                style="font-size:12px;color:#777;margin-top:7px">
+                سيتم الاحتفاظ بالصورة الحالية إذا لم تختر صورة جديدة.
+              </p>
+            </div>
+
+          </div>
+
+          <label class="checkbox-line">
+            <input id="available" type="checkbox" checked>
+            المنتج متاح للطلب
+          </label>
+
+          <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
+          <label class="checkbox-line">
+            <input id="offerActive" type="checkbox">
+            تفعيل عرض / خصم على المنتج
+          </label>
+
+          <div id="offerFields" class="form-grid hidden">
+
+            <div id="normalOfferField" class="field">
+              <label for="offerPrice">السعر بعد الخصم</label>
+              <input id="offerPrice" type="number" min="0" step="0.01">
+            </div>
+
+            <div id="pizzaSingleOfferField" class="field full hidden">
+              <label for="offerPriceSingle">سعر البيتزا بعد الخصم</label>
+              <input id="offerPriceSingle" type="number" min="0" step="0.01">
+            </div>
+
+            <div id="pizzaOfferFields" class="full hidden">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="offerMediumPrice">سعر الوسط بعد الخصم</label>
+                  <input id="offerMediumPrice" type="number" min="0" step="0.01">
+                </div>
+
+                <div class="field">
+                  <label for="offerLargePrice">سعر الكبير بعد الخصم</label>
+                  <input id="offerLargePrice" type="number" min="0" step="0.01">
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="offerLabel">اسم العرض (اختياري)</label>
+              <input id="offerLabel" type="text"
+                placeholder="مثال: خصم 20%">
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button id="saveBtn" class="main-btn" type="submit">
+              حفظ المنتج
+            </button>
+
+            <button id="cancelEditBtn" class="secondary-btn hidden"
+              type="button">
+              إلغاء التعديل
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>إدارة المنتجات</h2>
+
+        <div id="listMessage" class="message"></div>
+
+        <div class="toolbar">
+          <input id="searchInput" type="search"
+            placeholder="ابحث عن منتج...">
+
+          <select id="filterCategory">
+            <option value="">كل الأقسام</option>
+            <option value="pizza">البيتزا</option>
+            <option value="additions">الإضافات</option>
+            <option value="appetizers">المقبلات</option>
+            <option value="potatoes">البطاطس</option>
+            <option value="sauces">الصوصات</option>
+            <option value="drinks">المشروبات</option>
+          </select>
+        </div>
+
+        <div id="productsList" class="products-list">
+          <p class="empty">جاري تحميل المنتجات...</p>
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+  <script>
+    const BUCKET_NAME = "product-images";
+
+    const categoryNames = {
+      pizza: "البيتزا",
+      additions: "الإضافات",
+      appetizers: "المقبلات",
+      potatoes: "البطاطس",
+      sauces: "الصوصات",
+      drinks: "المشروبات"
+    };
+
+    let currentUser = null;
+    let products = [];
+    let currentImage = null;
+
+    const $ = id => document.getElementById(id);
+
+    function showMessage(id, message, type = "error") {
+      const element = $(id);
+      element.textContent = message;
+      element.className = `message ${type}`;
+    }
+
+    function hideMessage(id) {
+      $(id).className = "message";
+      $(id).textContent = "";
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function formatPrice(value) {
+      if (value === null || value === undefined || value === "") {
+        return "غير محدد";
+      }
+
+      return `${Number(value).toFixed(0)} جنيه`;
+    }
+
+    function isPizza() {
+      return $("category").value === "pizza";
+    }
+
+    function isSinglePizza() {
+      return isPizza() && $("pizzaPricingMode").value === "single";
+    }
+
+    function updateFormFields() {
+      const pizza = isPizza();
+      const singlePizza = isSinglePizza();
+      const offerActive = $("offerActive").checked;
+
+      $("normalPriceField").classList.toggle("hidden", pizza);
+      $("pizzaPricingModeField").classList.toggle("hidden", !pizza);
+
+      $("pizzaSinglePriceField").classList.toggle(
+        "hidden",
+        !singlePizza
+      );
+
+      $("pizzaPrices").classList.toggle(
+        "hidden",
+        !pizza || singlePizza
+      );
+
+      $("offerFields").classList.toggle("hidden", !offerActive);
+
+      $("normalOfferField").classList.toggle("hidden", pizza);
+
+      $("pizzaSingleOfferField").classList.toggle(
+        "hidden",
+        !singlePizza
+      );
+
+      $("pizzaOfferFields").classList.toggle(
+        "hidden",
+        !pizza || singlePizza
+      );
+    }
+
+    $("category").addEventListener("change", updateFormFields);
+    $("pizzaPricingMode").addEventListener("change", updateFormFields);
+    $("offerActive").addEventListener("change", updateFormFields);
+
+    function updateStats() {
+      $("totalCount").textContent = products.length;
+
+      $("availableCount").textContent =
+        products.filter(product => product.available).length;
+
+      $("offerCount").textContent =
+        products.filter(product => product.offer_active).length;
+    }
+
+    async function checkAdmin(user) {
+      const { data, error } = await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error(error);
+        throw new Error(
+          "تعذر التحقق من صلاحيات المدير. راجع سياسات جدول admin_users."
+        );
+      }
+
+      if (!data) {
+        throw new Error("هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.");
+      }
+
+      return true;
+    }
+
+    async function loadProducts() {
+      $("productsList").innerHTML =
+        '<p class="empty">جاري تحميل المنتجات...</p>';
+
+      const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+
+      products = data || [];
+      updateStats();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const search = $("searchInput").value.trim().toLowerCase();
+      const category = $("filterCategory").value;
+
+      const filtered = products.filter(product => {
+        const matchesName =
+          product.name.toLowerCase().includes(search);
+
+        const matchesCategory =
+          !category || product.category === category;
+
+        return matchesName && matchesCategory;
+      });
+
+      if (filtered.length === 0) {
+        $("productsList").innerHTML =
+          '<p class="empty">لا توجد منتجات مطابقة.</p>';
+        return;
+      }
+
+      $("productsList").innerHTML = filtered.map(product => {
+        const pizza = product.category === "pizza";
+
+        const hasSizes =
+          pizza &&
+          product.medium_price != null &&
+          product.large_price != null;
+
+        const priceText = pizza
+          ? hasSizes
+            ? `وسط: ${formatPrice(product.medium_price)} | كبير: ${formatPrice(product.large_price)}`
+            : `سعر واحد: ${formatPrice(product.price)}`
+          : formatPrice(product.price);
+
+        const image = product.image
+          ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
+          : `<img src="" alt="لا توجد صورة" style="visibility:hidden">`;
+
+        return `
+          <article class="product">
+            ${image}
+
+            <div class="product-info">
+              <h3>${escapeHTML(product.name)}</h3>
+
+              <p>${escapeHTML(categoryNames[product.category] || product.category)}</p>
+              <p>${priceText}</p>
+
+              <span class="status ${product.available ? "available" : "unavailable"}">
+                ${product.available ? "متاح" : "خلصان"}
+              </span>
+
+              ${product.offer_active ? `
+                <span class="status offer">عرض مفعّل</span>
+              ` : ""}
+
+              <div class="product-actions">
+                <button class="secondary-btn"
+                  data-edit="${escapeHTML(product.id)}">
+                  تعديل
+                </button>
+
+                <button class="${product.available ? "danger-btn" : "success-btn"}"
+                  data-availability="${escapeHTML(product.id)}">
+                  ${product.available ? "تحديد كخلصان" : "إعادة التوفر"}
+                </button>
+
+                <button class="danger-btn"
+                  data-delete="${escapeHTML(product.id)}">
+                  حذف
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function uploadImage(file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+
+      const safeExtension = /^[a-z0-9]+$/.test(extension)
+        ? extension
+        : "jpg";
+
+      const filePath =
+        `${crypto.randomUUID()}.${safeExtension}`;
+
+      const { error } = await supabaseClient.storage
+        .from(BUCKET_NAME)
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type || "image/jpeg"
+        });
+
+      if (error) throw error;
+
+      const { data } = supabaseClient.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    }
+
+    function getNumber(id, required = true) {
+      const value = $(id).value.trim();
+
+      if (value === "") {
+        if (required) {
+          throw new Error("من فضلك اكتب كل الأسعار المطلوبة.");
+        }
+
+        return null;
+      }
+
+      const number = Number(value);
+
+      if (!Number.isFinite(number) || number < 0) {
+        throw new Error("السعر يجب أن يكون رقمًا صحيحًا أو صفرًا.");
+      }
+
+      return number;
+    }
+
+    function resetForm() {
+      $("productForm").reset();
+      $("productId").value = "";
+      $("formTitle").textContent = "إضافة منتج جديد";
+      $("saveBtn").textContent = "حفظ المنتج";
+
+      $("cancelEditBtn").classList.add("hidden");
+      $("imagePreview").classList.add("hidden");
+      $("currentImageText").classList.add("hidden");
+
+      currentImage = null;
+      $("available").checked = true;
+      $("offerActive").checked = false;
+      $("pizzaPricingMode").value = "sizes";
+
+      updateFormFields();
+      hideMessage("formMessage");
+    }
+
+    function editProduct(id) {
+      const product = products.find(
+        item => String(item.id) === String(id)
+      );
+
+      if (!product) return;
+
+      $("productId").value = product.id;
+      $("productName").value = product.name;
+      $("category").value = product.category;
+
+      $("price").value = product.price ?? "";
+      $("mediumPrice").value = product.medium_price ?? "";
+      $("largePrice").value = product.large_price ?? "";
+
+      const hasSizes =
+        product.medium_price != null &&
+        product.large_price != null;
+
+      $("pizzaPricingMode").value =
+        hasSizes ? "sizes" : "single";
+
+      $("pizzaSinglePrice").value = product.price ?? "";
+
+      $("available").checked = product.available;
+      $("offerActive").checked = product.offer_active;
+
+      $("offerPrice").value = product.offer_price ?? "";
+      $("offerPriceSingle").value = product.offer_price ?? "";
+      $("offerMediumPrice").value = product.offer_medium_price ?? "";
+      $("offerLargePrice").value = product.offer_large_price ?? "";
+      $("offerLabel").value = product.offer_label ?? "";
+
+      currentImage = product.image || null;
+
+      $("productImage").value = "";
+      $("imagePreview").classList.add("hidden");
+
+      $("currentImageText").classList.toggle(
+        "hidden",
+        !currentImage
+      );
+
+      $("formTitle").textContent = "تعديل المنتج";
+      $("saveBtn").textContent = "حفظ التعديلات";
+      $("cancelEditBtn").classList.remove("hidden");
+
+      updateFormFields();
+
+      $("productFormPanel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    $("productImage").addEventListener("change", () => {
+      const file = $("productImage").files[0];
+
+      if (!file) {
+        $("imagePreview").classList.add("hidden");
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        showMessage("formMessage", "الملف المختار ليس صورة.");
+        $("productImage").value = "";
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showMessage("formMessage", "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+        $("productImage").value = "";
+        return;
+      }
+
+      $("imagePreview").src = URL.createObjectURL(file);
+      $("imagePreview").classList.remove("hidden");
+      hideMessage("formMessage");
+    });
+
+    $("productForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const saveButton = $("saveBtn");
+      saveButton.disabled = true;
+      saveButton.textContent = "جاري الحفظ...";
+
+      try {
+        const name = $("productName").value.trim();
+        const category = $("category").value;
+        const pizza = category === "pizza";
+        const singlePizza =
+          pizza && $("pizzaPricingMode").value === "single";
+
+        const offerActive = $("offerActive").checked;
+
+        if (!name) {
+          throw new Error("اكتب اسم المنتج.");
+        }
+
+        let productData;
+
+        if (!pizza) {
+          productData = {
+            name,
+            category,
+            price: getNumber("price"),
+            medium_price: null,
+            large_price: null,
+            available: $("available").checked,
+            offer_active: offerActive,
+            offer_price: offerActive
+              ? getNumber("offerPrice")
+              : null,
+            offer_medium_price: null,
+            offer_large_price: null,
+            offer_label: offerActive
+              ? ($("offerLabel").value.trim() || null)
+              : null
+          };
+        } else if (singlePizza) {
+          productData = {
+            name,
+            category,
+            price: getNumber("pizzaSinglePrice"),
+            medium_price: null,
+            large_price: null,
+            available: $("available").checked,
+            offer_active: offerActive,
+            offer_price: offerActive
+              ? getNumber("offerPriceSingle")
+              : null,
+            offer_medium_price: null,
+            offer_large_price: null,
+            offer_label: offerActive
+              ? ($("offerLabel").value.trim() || null)
+              : null
+          };
+        } else {
+          productData = {
+            name,
+            category,
+            price: 0,
+            medium_price: getNumber("mediumPrice"),
+            large_price: getNumber("largePrice"),
+            available: $("available").checked,
+            offer_active: offerActive,
+            offer_price: null,
+            offer_medium_price: offerActive
+              ? getNumber("offerMediumPrice")
+              : null,
+            offer_large_price: offerActive
+              ? getNumber("offerLargePrice")
+              : null,
+            offer_label: offerActive
+              ? ($("offerLabel").value.trim() || null)
+              : null
+          };
+        }
+
+        const file = $("productImage").files[0];
+
+        if (file) {
+          productData.image = await uploadImage(file);
+        } else if (currentImage) {
+          productData.image = currentImage;
+        } else {
+          productData.image = null;
+        }
+
+        const id = $("productId").value;
+
+        let result;
+
+        if (id) {
+          result = await supabaseClient
+            .from("products")
+            .update(productData)
+            .eq("id", id);
+        } else {
+          result = await supabaseClient
+            .from("products")
+            .insert(productData);
+        }
+
+        if (result.error) throw result.error;
+
+        resetForm();
+        await loadProducts();
+
+        showMessage(
+          "listMessage",
+          id ? "تم تعديل المنتج بنجاح." : "تمت إضافة المنتج بنجاح.",
+          "success"
+        );
+
+      } catch (error) {
+        console.error(error);
+        showMessage(
+          "formMessage",
+          error.message || "حدث خطأ أثناء الحفظ."
+        );
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent =
+          $("productId").value ? "حفظ التعديلات" : "حفظ المنتج";
+      }
+    });
+
+    async function toggleAvailability(id) {
+      const product = products.find(
+        item => String(item.id) === String(id)
+      );
+
+      if (!product) return;
+
+      const { error } = await supabaseClient
+        .from("products")
+        .update({ available: !product.available })
+        .eq("id", id);
+
+      if (error) {
+        showMessage("listMessage", error.message);
+        return;
+      }
+
+      await loadProducts();
+      showMessage("listMessage", "تم تحديث حالة المنتج.", "success");
+    }
+
+    async function deleteProduct(id) {
+      const product = products.find(
+        item => String(item.id) === String(id)
+      );
+
+      if (!product) return;
+
+      const confirmed = confirm(
+        `هل أنت متأكد من حذف "${product.name}" نهائيًا؟`
+      );
+
+      if (!confirmed) return;
+
+      const { error } = await supabaseClient
+        .from("products")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showMessage("listMessage", error.message);
+        return;
+      }
+
+      await loadProducts();
+      showMessage("listMessage", "تم حذف المنتج.", "success");
+    }
+
+    $("productsList").addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit]");
+      const availabilityButton =
+        event.target.closest("[data-availability]");
+      const deleteButton = event.target.closest("[data-delete]");
+
+      if (editButton) {
+        editProduct(editButton.dataset.edit);
+      }
+
+      if (availabilityButton) {
+        await toggleAvailability(
+          availabilityButton.dataset.availability
+        );
+      }
+
+      if (deleteButton) {
+        await deleteProduct(deleteButton.dataset.delete);
+      }
+    });
+
+    $("searchInput").addEventListener("input", renderProducts);
+    $("filterCategory").addEventListener("change", renderProducts);
+
+    $("cancelEditBtn").addEventListener("click", resetForm);
+
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const button = $("loginBtn");
+      button.disabled = true;
+      button.textContent = "جاري تسجيل الدخول...";
+
+      hideMessage("loginMessage");
+
+      try {
+        const { data, error } = await supabaseClient.auth
+          .signInWithPassword({
+            email: $("email").value.trim(),
+            password: $("password").value
+          });
+
+        if (error) throw error;
+
+        await openAdmin(data.user);
+
+      } catch (error) {
+        console.error(error);
+
+        showMessage(
+          "loginMessage",
+          error.message || "فشل تسجيل الدخول."
+        );
+      } finally {
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    });
+
+    async function openAdmin(user) {
+      await checkAdmin(user);
+
+      currentUser = user;
+
+      $("loginSection").classList.add("hidden");
+      $("adminSection").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+
+      await loadProducts();
+    }
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+
+      currentUser = null;
+
+      $("adminSection").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("loginSection").classList.remove("hidden");
+
+      resetForm();
+    });
+
+    async function startAdmin() {
+      try {
+        const { data, error } =
+          await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session?.user) {
+          await openAdmin(data.session.user);
+        }
+      } catch (error) {
+        console.error(error);
+        showMessage("loginMessage", error.message);
+      }
+    }
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+        $("adminSection").classList.add("hidden");
+        $("logoutBtn").classList.add("hidden");
+        $("loginSection").classList.remove("hidden");
+      }
+    });
+
+    updateFormFields();
+    startAdmin();
+  </script>
+
+</body>
+</html>
