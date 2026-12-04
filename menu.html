@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="منيو SO PIZZA - اختار أكلك المفضل">
+  <title>المنيو | SO PIZZA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="menu-page">
+
+  <header class="main-header">
+    <a href="index.html" class="logo-link">
+      <img src="Images/اللوجو.jpg" alt="SO PIZZA" class="logo">
+    </a>
+
+    <a href="index.html" class="home-link">الرئيسية</a>
+
+    <button type="button" id="openCart" class="header-cart-btn">
+      🛒 السلة
+      <span id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="menu-hero">
+      <div class="menu-hero-content">
+        <span>SO PIZZA</span>
+        <h1>منيو المطعم</h1>
+        <p>اختار أكلك المفضل واستمتع بأحلى طعم 🍕</p>
+      </div>
+    </section>
+
+    <nav class="category-nav" id="categoryNav" aria-label="أقسام المنيو"></nav>
+
+    <section class="menu-section offers-section" id="offersSection" style="display:none;">
+      <div class="section-heading">
+        <span>SO PIZZA</span>
+        <h2>🔥 العروض</h2>
+      </div>
+
+      <div class="products-grid" id="promotions-list"></div>
+    </section>
+
+    <div id="dynamicMenuSections">
+      <p class="menu-loading">جاري تحميل المنيو...</p>
+    </div>
+  </main>
+
+  <div class="cart-modal" id="cartModal">
+    <div class="cart-modal-content">
+
+      <div class="cart-modal-header">
+        <h2>سلة الطلبات 🛒</h2>
+        <button type="button" id="closeCart" class="close-cart-btn">×</button>
+      </div>
+
+      <div id="cartItems" class="cart-items">
+        <p class="empty-cart">لسه ما ضفتش أي منتجات للسلة.</p>
+      </div>
+
+      <section id="suggestionsSection" class="suggestions-section" style="display:none;">
+        <h3>ممكن يعجبك كمان 👀</h3>
+        <div id="suggestionsList"></div>
+      </section>
+
+      <div class="cart-total">
+        <span>إجمالي المنتجات:</span>
+        <strong id="cartTotal">0 جنيه</strong>
+      </div>
+
+      <p class="delivery-note">
+        رسوم التوصيل تُحدد حسب العنوان، ولا تدخل ضمن إجمالي المنتجات.
+      </p>
+
+      <form id="checkoutForm" class="checkout-form">
+        <h3>بيانات التوصيل</h3>
+
+        <label for="customerName">الاسم</label>
+        <input
+          type="text"
+          id="customerName"
+          placeholder="اكتب اسمك"
+          autocomplete="name"
+          required
+        >
+
+        <label for="customerAddress">العنوان بالتفصيل</label>
+        <input
+          type="text"
+          id="customerAddress"
+          placeholder="اكتب عنوان التوصيل"
+          autocomplete="street-address"
+          required
+        >
+
+        <label for="customerPhone">رقم الموبايل</label>
+        <input
+          type="tel"
+          id="customerPhone"
+          placeholder="01xxxxxxxxx"
+          autocomplete="tel"
+          required
+        >
+
+        <label for="customerNotes">ملاحظات إضافية (اختياري)</label>
+        <textarea
+          id="customerNotes"
+          rows="3"
+          placeholder="أي تفاصيل إضافية عن الطلب..."
+        ></textarea>
+
+        <button type="submit" class="checkout-btn">
+          اطلب عبر واتساب
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
